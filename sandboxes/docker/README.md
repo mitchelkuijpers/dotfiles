@@ -71,28 +71,37 @@ also ship a Dockerfile for staged installation.
 
 ## Run the dotfiles shell locally
 
-In Fish, from the dotfiles checkout root with local kits enabled in `sbx`, run:
+From the dotfiles checkout root with local kits enabled in `sbx`, run:
 
-```fish
-set kit (bash sandboxes/docker/prepare-home-kit.sh)
-and sbx run ./sandboxes/docker/extensible-shell \
-    --kit "$kit" \
-    --kit-arg home-shell.auto_start=true
+```sh
+make sandbox-build
+make switch
 ```
+
+Home Manager installs the `sandbox` command. Run it from any project directory:
+
+```sh
+sandbox                  # Use the current directory
+sandbox /path/to/project # Choose a workspace
+sandbox --rm            # Remove the sandbox when the session ends
+```
+
+Run `make sandbox-build` again after changing the kit definitions or their Home Manager inputs. It saves the kit set at
+`${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/docker-sandbox-kit` and asks `sbx` to build and validate both kits.
+`sandbox` starts a fresh sandbox from the saved kit set and `sbx` can reuse the cached builds. From the checkout,
+`make sandbox-run` uses the same launcher, with `SANDBOX_WORKSPACE` available to select a different workspace.
 
 `extensible-shell` pulls its base from Docker Hub. The shell setup requires no registry credentials. Use `sbx login`
 if Docker Sandbox itself prompts you to sign in. [Docker Sandbox base images](https://docs.docker.com/ai/sandboxes/customize/author/base-images/#build-a-custom-agent-on-a-shell-image)
 
-Preparation stages the kit, the Home Manager modules, the shared Rex config, and the flake and lockfile under an
-ignored `result-docker-sandbox-kit.*` directory. `sbx` fetches the pinned Nix inputs and builds the kit for the sandbox
-architecture, using `docker-sandbox-arm` on ARM64 and `docker-sandbox` on x86-64. The build packages Home Manager's
-files and their runtime dependencies. The install hooks put the files in `/home/agent` and register Fish as the login
-shell. The running shell requires no Nix installation.
+The `docker-sandbox-kit` flake package snapshots the `extensible-shell` workload and the `home-shell` mixin with the
+Docker Sandbox host definition, its modules, and the flake lockfile. `sbx` builds the Linux closure for the sandbox
+architecture, using `docker-sandbox-arm` on ARM64 and `docker-sandbox` on x86-64. The install hooks put the Home Manager
+files in `/home/agent` and register Fish as the login shell. The running shell requires no Nix installation.
 
 `home-shell` supplies `fish-shell` in this composition. It uses the shared Fish and Starship settings, including the
-`z` and `fzf` plugins, and keeps the devenv hook and Colima shortcuts in the regular Fish module. Rerun preparation and
-launch a fresh sandbox after changing the shared settings. In the new session, `status is-login` should succeed and
-`functions fish_prompt` should show Starship's prompt function.
+`z` and `fzf` plugins, and keeps the devenv hook and Colima shortcuts in the regular Fish module. In the new session,
+`status is-login` should succeed and `functions fish_prompt` should show Starship's prompt function.
 
 The kit also puts `nvim`, `hunk`, `rex`, and `pi` on the Fish `PATH`. Neovim uses the nixpkgs package. Rex gets the
 shared Ctrl+A bindings and terminal description. Pi starts with the shared interface preferences in a writable

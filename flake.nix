@@ -88,11 +88,14 @@
 
     # Makes `nix run .` launch the home-manager CLI, on any supported system
     # (agent VMs bootstrap via `nix run . -- switch --flake .#exedev-arm`),
-    # plus the local agent sandbox OCI image (microsandbox.dev, arm-only —
-    # MSB on the Mac boots aarch64-linux guests).
+    # plus the Docker Sandbox kit and the local Microsandbox OCI image
+    # (arm-only because MSB on the Mac boots aarch64-linux guests).
     packages = let
       base = nixpkgs.lib.genAttrs systems (system: {
         default = home-manager.packages.${system}.default;
+        docker-sandbox-kit = import ./sandboxes/docker/kit.nix {
+          pkgs = nixpkgs.legacyPackages.${system};
+        };
       });
     in
       base

@@ -1,15 +1,18 @@
 PROFILE ?= mitkuijp
 FLAKE ?= .#$(PROFILE)
 BACKUP_EXT ?= backup
+SANDBOX_WORKSPACE ?= .
 
 .DEFAULT_GOAL := help
 
-.PHONY: help switch build check show update fmt lint unlock lock export-key import-key vm vm-new vm-check
+.PHONY: help switch build check show update fmt lint unlock lock export-key import-key vm vm-new vm-check sandbox-build sandbox-run
 
 help:
 	@echo "Available targets:"
 	@echo "  make switch  - Apply Home Manager config ($(FLAKE)) with *.$(BACKUP_EXT) backups"
 	@echo "  make build   - Build activation package"
+	@echo "  make sandbox-build - Build and validate the local Docker Sandbox kits"
+	@echo "  make sandbox-run   - Start a Docker Sandbox using the last built kits (SANDBOX_WORKSPACE=.)"
 	@echo "  make check   - Run flake checks"
 	@echo "  make fmt     - Format Nix files with alejandra"
 	@echo "  make lint    - Run static Nix linters (statix + deadnix)"
@@ -28,6 +31,19 @@ switch:
 
 build:
 	nix build .#homeConfigurations.$(PROFILE).activationPackage
+
+sandbox-build:
+	@set -eu; \
+	data_dir="$${XDG_DATA_HOME:-$$HOME/.local/share}/dotfiles"; \
+	mkdir -p "$$data_dir"; \
+	kits="$$data_dir/docker-sandbox-kit"; \
+	nix build .#docker-sandbox-kit --out-link "$$kits"; \
+	sbx kit validate "$$kits/extensible-shell"; \
+	sbx kit validate "$$kits/home-shell" --kit-arg home-shell.auto_start=true
+
+sandbox-run: export SANDBOX_WORKSPACE := $(SANDBOX_WORKSPACE)
+sandbox-run:
+	bash sandboxes/docker/run.sh "$$SANDBOX_WORKSPACE"
 
 check:
 	nix flake check

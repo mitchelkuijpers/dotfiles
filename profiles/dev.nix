@@ -1,4 +1,4 @@
-_: {
+{pkgs, ...}: {
   imports = [
     ./base.nix
     ../modules/common/packages.nix
@@ -12,5 +12,12 @@ _: {
     ../modules/programs/herdr.nix
     ../modules/programs/rex.nix
     ../modules/programs/pi.nix
+  ];
+
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "sandbox";
+      text = builtins.readFile ../sandboxes/docker/run.sh;
+    })
   ];
 }
