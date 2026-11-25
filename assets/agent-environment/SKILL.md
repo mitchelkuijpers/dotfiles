@@ -77,24 +77,23 @@ special hostnames are needed. OIDC/`redirect_uri`s and secure-context APIs
 
 ## Docker for agents
 
-Agents get an isolated Docker without touching the user's main instance. Each
-launchd-managed colima profile exposes its socket at `$HOME/.colima/<profile>/docker.sock`;
-the agent profile is already wired up by the sandbox profile:
+The user and agents share the launchd-managed Colima `default` profile. The VM
+mounts `~/Agents` read-write. The `nono-pi` and `nono-opencode` launchers set
+`DOCKER_HOST` to the default socket inside the sandbox.
 
 ```sh
-# DOCKER_HOST / DOCKER_CONFIG are set for you -> this is the "agent" VM.
+# With DOCKER_HOST set by the agent launcher:
 docker ps
 
 # The same VM, stated explicitly:
-docker -H unix://$HOME/.colima/agent/docker.sock ps
+docker -H unix://$HOME/.colima/default/docker.sock ps
 ```
 
-Do **not** use `docker --context colima-agent`: the sandbox points
-`DOCKER_CONFIG` at an isolated dir that has no `contexts/` entry, so context
-lookups fail with `context not found: open .../meta.json: no such file or
-directory`. Use `DOCKER_HOST` (or `docker -H <socket>`) instead. The user's main
-instance stays on `$HOME/.colima/default/docker.sock`.
+Use `DOCKER_HOST` or `docker -H <socket>` in agent sessions. The sandbox's Docker
+configuration directory has no named contexts. Containers, images, volumes, and
+build cache are shared with the user's Docker workflows.
 
-If the socket exists but refuses connections, the colima VM's forwarding
-flaked — ask the user to run `crestart agent` on the host (bounces the
-launchd-managed VM; containers with `restart: unless-stopped` come back).
+On the Mac, `clogs` tails the service log. If Docker cannot reach the daemon
+through its socket, check that log before restarting. `crestart` restarts the
+shared VM and interrupts running containers. `crecreate` deletes and recreates
+the VM using its saved configuration.

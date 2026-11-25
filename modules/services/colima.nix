@@ -41,16 +41,15 @@
     }
   ];
 in {
-  # Helpers for the launchd-managed colima profiles below. Plain scripts (not
-  # fish functions) so both humans and agents can run them from any shell.
+  # Both humans and agents can run these Colima helpers from any shell.
   home.file = {
     ".local/bin/crestart" = {
       executable = true;
       text = ''
         #!/usr/bin/env bash
-        # Bounce a launchd-managed colima profile (default: agent).
+        # Bounce a launchd-managed Colima profile.
         set -euo pipefail
-        profile="''${1:-agent}"
+        profile="''${1:-default}"
         exec launchctl kickstart -k "gui/$(id -u)/org.nix-community.home.colima-$profile"
       '';
     };
@@ -63,7 +62,7 @@ in {
         # Guards against colima's config-wiping delete: stashes colima.yaml
         # so launchd doesn't restart the VM with factory defaults.
         set -euo pipefail
-        profile="''${1:-agent}"
+        profile="''${1:-default}"
         cfg="$HOME/.colima/$profile/colima.yaml"
         if [ ! -s "$cfg" ]; then
           echo "refusing: $cfg missing/empty - run 'make switch' first to regenerate it" >&2
@@ -86,7 +85,7 @@ in {
         #!/usr/bin/env bash
         # Tail the service log of a launchd-managed colima profile.
         set -euo pipefail
-        profile="''${1:-agent}"
+        profile="''${1:-default}"
         exec tail -f "$HOME/.local/state/colima/$profile.log"
       '';
     };
@@ -96,73 +95,36 @@ in {
     enable = true;
     package = pkgs.colima;
 
-    profiles = {
-      default = {
-        isService = true;
-        isActive = true;
-        setDockerHost = true;
+    profiles.default = {
+      isService = true;
+      isActive = true;
+      setDockerHost = true;
 
-        settings = {
-          runtime = "docker";
-          provision = trimProvision;
-          cpu = 12;
-          disk = 40;
-          memory = 8;
-          arch = "host";
-          vmType = colimaVmType;
-          rosetta = useVzRosetta;
-          network = {
-            address = true;
-          };
+      settings = {
+        runtime = "docker";
+        provision = trimProvision;
 
-          mounts = [
-            {
-              location = config.home.homeDirectory;
-              writable = true;
-            }
-          ];
+        cpu = 6;
+        disk = 40;
+        memory = 8;
+
+        arch = "host";
+        vmType = colimaVmType;
+        rosetta = useVzRosetta;
+
+        network.address = true;
+
+        docker.builder.gc = {
+          enabled = true;
+          defaultKeepStorage = "8GB";
         };
-      };
 
-      agent = {
-        isService = true;
-
-        # Important: leave both of these false.
-        isActive = false;
-        setDockerHost = false;
-
-        settings = {
-          runtime = "docker";
-          provision = trimProvision;
-
-          cpu = 6;
-          disk = 40;
-          memory = 8;
-
-          arch = "host";
-          vmType = colimaVmType;
-          rosetta = useVzRosetta;
-
-          network = {
-            address = true;
-          };
-
-          # Crucially, don't mount your complete home directory.
-          mounts = [
-            {
-              location = "${config.home.homeDirectory}/Agents";
-              writable = true;
-            }
-            {
-              location = "${config.home.homeDirectory}/.herdr/worktrees";
-              writable = true;
-            }
-            {
-              location = "${config.home.homeDirectory}/Development/nvbf";
-              writable = true;
-            }
-          ];
-        };
+        mounts = [
+          {
+            location = "${config.home.homeDirectory}/Agents";
+            writable = true;
+          }
+        ];
       };
     };
   };

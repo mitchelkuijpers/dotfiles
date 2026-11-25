@@ -27,6 +27,12 @@ Run from repo root:
 - `make lint` - run statix + deadnix
 - `make update` - update `flake.lock`
 
+## Docker on macOS
+
+- The `default` Colima profile is shared by regular and sandboxed Docker clients. Its only writable Mac mount is `~/Agents`. Docker bind mounts must use paths available inside the VM.
+- In sandboxed sessions, use the configured `DOCKER_HOST` or `docker --host "unix://$HOME/.colima/default/docker.sock"`. The `dka` Fish abbreviation uses the same socket.
+- Use `clogs` to tail the Colima service log and `crestart` to restart the shared VM. See [the agent environment skill](assets/agent-environment/SKILL.md#docker-for-agents) for troubleshooting.
+
 ## Editing guidelines
 
 1. Keep changes minimal and scoped.

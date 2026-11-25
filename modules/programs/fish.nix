@@ -8,11 +8,7 @@ _: {
   programs.fish = {
     # Abbreviations expand on Enter, so any shell syntax (env vars, flags) is fine.
     shellAbbrs = {
-      # Docker per colima profile: colima registers one Docker context per profile.
-      # "colima" is the default profile's context (set active by the colima module);
-      # the agent profile's daemon is reachable via its "colima-agent" context.
-      dkd = "docker --context colima";
-      dka = "docker --context colima-agent";
+      dka = "docker --host unix://$HOME/.colima/default/docker.sock";
 
       # Use the explicit nono-* commands when sandboxing coding agents. OpenCode
       # runs with Bash as its command shell to avoid Fish writing protected

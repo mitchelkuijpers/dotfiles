@@ -17,12 +17,25 @@
     terminal-browser
   ];
 
+  # Pass the shared Docker endpoint to the child after nono applies its profile environment.
+  nonoColimaArgs = ''
+    docker_socket="$HOME/.colima/default/docker.sock"
+    docker_args=()
+    if [ -S "$docker_socket" ]; then
+      docker_args=(--allow-unix-socket "$docker_socket")
+    fi
+  '';
+
   nonoPi = pkgs.writeShellScriptBin "nono-pi" ''
-    exec env HERDR_AGENT=pi nono run --silent --profile pi --allow-cwd -- pi "$@"
+    ${nonoColimaArgs}
+    exec env HERDR_AGENT=pi nono run --silent --profile pi --allow-cwd "''${docker_args[@]}" -- \
+      /usr/bin/env DOCKER_HOST="unix://$docker_socket" pi "$@"
   '';
 
   nonoOpencode = pkgs.writeShellScriptBin "nono-opencode" ''
-    exec env SHELL=/bin/bash HERDR_AGENT=opencode nono run --silent --profile opencode --allow-cwd -- opencode2 --auto "$@"
+    ${nonoColimaArgs}
+    exec env SHELL=/bin/bash HERDR_AGENT=opencode nono run --silent --profile opencode --allow-cwd "''${docker_args[@]}" -- \
+      /usr/bin/env DOCKER_HOST="unix://$docker_socket" opencode2 --auto "$@"
   '';
 
   # Workstation/work extras that agent VMs deliberately skip, both to keep
