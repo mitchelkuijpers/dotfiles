@@ -11,8 +11,13 @@
   # Kept on the Mac: codex builds a large Rust project on Linux, while
   # tuicr and terminal-browser are macOS-only.
   llmAgentsDarwinOnly = with llmAgents; [
+    claude-code
+    claude-desktop
     codex
     docker-sbx
+    nono
+    opencode-browse
+    opencode2-desktop
     tuicr
     terminal-browser
   ];
@@ -28,13 +33,13 @@
 
   nonoPi = pkgs.writeShellScriptBin "nono-pi" ''
     ${nonoColimaArgs}
-    exec env HERDR_AGENT=pi nono run --silent --profile pi --allow-cwd "''${docker_args[@]}" -- \
+    exec env HERDR_AGENT=pi ${lib.getExe llmAgents.nono} run --silent --profile pi --allow-cwd "''${docker_args[@]}" -- \
       /usr/bin/env DOCKER_HOST="unix://$docker_socket" pi "$@"
   '';
 
   nonoOpencode = pkgs.writeShellScriptBin "nono-opencode" ''
     ${nonoColimaArgs}
-    exec env SHELL=/bin/bash HERDR_AGENT=opencode nono run --silent --profile opencode --allow-cwd "''${docker_args[@]}" -- \
+    exec env SHELL=/bin/bash HERDR_AGENT=opencode ${lib.getExe llmAgents.nono} run --silent --profile opencode --allow-cwd "''${docker_args[@]}" -- \
       /usr/bin/env DOCKER_HOST="unix://$docker_socket" opencode2 --auto "$@"
   '';
 
