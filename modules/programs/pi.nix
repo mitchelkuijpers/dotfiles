@@ -29,7 +29,6 @@ in {
             "npm:pi-openspec-status"
             "npm:@aliou/pi-synthetic"
             "npm:pi-blackhole"
-            "npm:@router-for-me/pi-cliproxyapi-provider"
             # "npm:pi-browser-use@0.11.7"
             # "/Users/mitkuijp/Development/pi-bert"
             "git:github.com/NVlabs/SoL-Pi"
