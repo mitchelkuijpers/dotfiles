@@ -78,7 +78,7 @@ special hostnames are needed. OIDC/`redirect_uri`s and secure-context APIs
 ## Docker for agents
 
 The user and agents share the launchd-managed Colima `default` profile. The VM
-mounts `~/Agents` read-write. The `nono-pi` and `nono-opencode` launchers set
+mounts `~/Agents` read-write. The `nono-pi`, `nono-claude` and `nono-opencode` launchers set
 `DOCKER_HOST` to the default socket inside the sandbox.
 
 ```sh
