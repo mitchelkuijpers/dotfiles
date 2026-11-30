@@ -9,7 +9,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     llm-agents.url = "github:numtide/llm-agents.nix";
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
