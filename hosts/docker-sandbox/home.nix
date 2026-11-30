@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   ...
@@ -51,6 +52,8 @@ in {
     username = "agent";
     homeDirectory = "/home/agent";
     stateVersion = "24.11";
+    # Rex's SSH connector also looks here when the login profile is not on PATH.
+    file.".local/bin/rex".source = "${config.programs.rex.package}/bin/rex";
     packages = [
       pkgs.neovim
       pkgs.fd

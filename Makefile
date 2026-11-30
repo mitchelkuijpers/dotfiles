@@ -38,12 +38,13 @@ sandbox-build:
 	mkdir -p "$$data_dir"; \
 	kits="$$data_dir/docker-sandbox-kit"; \
 	nix build .#docker-sandbox-kit --out-link "$$kits"; \
+	kits=$$(cd -- "$$kits" && pwd -P); \
 	sbx kit validate "$$kits/extensible-shell"; \
 	sbx kit validate "$$kits/home-shell" --kit-arg home-shell.auto_start=true
 
 sandbox-run: export SANDBOX_WORKSPACE := $(SANDBOX_WORKSPACE)
 sandbox-run:
-	bash sandboxes/docker/run.sh "$$SANDBOX_WORKSPACE"
+	bash sandboxes/docker/run.sh --terminal -- "$$SANDBOX_WORKSPACE"
 
 check:
 	nix flake check

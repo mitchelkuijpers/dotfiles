@@ -76,20 +76,29 @@ From the dotfiles checkout root with local kits enabled in `sbx`, run:
 ```sh
 make sandbox-build
 make switch
+sbx setup ssh
 ```
 
 Home Manager installs the `sandbox` command. Run it from any project directory:
 
 ```sh
-sandbox                  # Use the current directory
+sandbox                  # Start or reuse this project's sandbox and print its SSH address
 sandbox /path/to/project # Choose a workspace
-sandbox --rm            # Remove the sandbox when the session ends
+sandbox --terminal       # Open a fresh sandbox in the current terminal
+sandbox --rm             # Open a disposable sandbox in the current terminal
 ```
+
+The default launch starts the sandbox detached and prints `ssh://agent@<name>.sbx` on the last line. On macOS it also
+copies the address to the clipboard. To connect from Rex.app, run `sbx setup ssh` once and use **Add Remote Host** with
+the address.
+[Rex remote access](https://www.superlogical.com/rex/docs/linux/remote-access)
 
 Run `make sandbox-build` again after changing the kit definitions or their Home Manager inputs. It saves the kit set at
 `${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/docker-sandbox-kit` and asks `sbx` to build and validate both kits.
-`sandbox` starts a fresh sandbox from the saved kit set and `sbx` can reuse the cached builds. From the checkout,
-`make sandbox-run` uses the same launcher, with `SANDBOX_WORKSPACE` available to select a different workspace.
+New sandboxes use the saved kit. To recreate a sandbox with updated kits, remove it with `sbx rm <name>` and run
+`sandbox` again from the same workspace to get the same SSH address. To pause the sandbox and keep its state, use
+`sbx stop <name>`. From the checkout,
+`make sandbox-run` opens a fresh sandbox in your current terminal, with `SANDBOX_WORKSPACE` available to select a workspace.
 
 `extensible-shell` pulls its base from Docker Hub. The shell setup requires no registry credentials. Use `sbx login`
 if Docker Sandbox itself prompts you to sign in. [Docker Sandbox base images](https://docs.docker.com/ai/sandboxes/customize/author/base-images/#build-a-custom-agent-on-a-shell-image)
