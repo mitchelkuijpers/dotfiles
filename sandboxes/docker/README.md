@@ -106,8 +106,21 @@ files in `/home/agent` and register Fish as the login shell. The running shell r
 The kit also puts `nvim`, `hunk`, `rex`, `pi`, and `opencode` on the Fish `PATH`. The `opencode` command runs the
 Nix-packaged `opencode2` CLI. Neovim uses the nixpkgs package. Rex gets the
 shared Ctrl+A bindings and terminal description. Pi starts with the shared interface preferences in a writable
-`~/.pi/agent/settings.json`. Provider access depends on the sandbox's network policy and runtime credentials.
-[A Docker Sandbox credential guide](https://docs.docker.com/ai/sandboxes/configuration/credentials/)
+`~/.pi/agent/settings.json`.
+
+### Magpie models
+
+Keep Magpie running on the Mac at `127.0.0.1:3425`. On the sandbox’s first successful startup, the Magpie CLI
+enrolls the Mac as the `laptop` remote, configures that provider to use Docker’s HTTP proxy, and writes the
+Codex, Pi, and OpenCode settings. Codex starts on `laptop/auto/gpt-5.6-luna`. Pi and OpenCode start on
+`laptop/auto/deepseek-v4.1-flash`. Upstream credentials stay in Magpie on the Mac.
+
+Each sandbox runs its own loopback Magpie gateway and forwards inference to the Mac. Use `magpie codex model`,
+`magpie pi model`, or `magpie opencode model` to change the model inside a sandbox. Model changes survive a restart.
+If the Mac gateway is unavailable on first startup, start it and restart the sandbox to retry setup.
+
+Existing sandboxes need to be recreated with the refreshed kit to receive the policy and agent settings.
+[Docker Sandbox host-service access](https://docs.docker.com/ai/sandboxes/workflows/development/#accessing-host-services)
 
 ## Kit anatomy
 

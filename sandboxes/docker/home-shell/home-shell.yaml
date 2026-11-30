@@ -14,6 +14,16 @@ args:
 provides: ["fish-shell"]
 
 capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow:
+          - hosts: ["localhost:3425"]
+            methods: [GET]
+            paths: ["/v1/models", "/v1/codex/models", "/v1/magpie/agent-models"]
+          - hosts: ["localhost:3425"]
+            methods: [POST]
+            paths: ["/v1/chat/completions", "/v1/responses", "/v1/responses/compact"]
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
@@ -32,7 +42,7 @@ capabilities:
                 mkdir -p "$(dirname "$target")"
                 case "$file" in
                   ./.pi/agent/settings.json)
-                    # Keep provider and model choices writable across sessions.
+                    # Magpie writes the selected model into the Pi settings.
                     if [ ! -e "$target" ] && [ ! -L "$target" ]; then
                       install -m 0600 "$PWD/$file" "$target"
                     fi
@@ -47,4 +57,54 @@ capabilities:
               chmod 0700 /home/agent/entrypoint.sh
             fi
           description: Install the Home Manager configuration and optionally start Fish
+          user: "1000"
+      startup:
+        - command: |
+            set -eu
+            umask 077
+            cd "$HOME"
+            export PATH="$HOME/.nix-profile/bin:$PATH"
+            export MAGPIE_ADDR=127.0.0.1:3425 MAGPIE_PARTNERS=off
+
+            config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/magpie"
+            providers="$config_dir/providers.json"
+            initialized="$config_dir/home-shell-initialized"
+            mkdir -p "$config_dir"
+            exec 9> "$config_dir/home-shell.lock"
+            flock 9
+
+            if [ ! -e "$initialized" ]; then
+              proxy="${HTTP_PROXY:-${http_proxy:?Docker HTTP proxy is missing}}"
+              if [ ! -f "$providers" ] || ! jq -e 'any(.providers[]; .id == "laptop")' "$providers" >/dev/null; then
+                magpie provider add remote-magpie magpie url=http://host.docker.internal:3425 id=laptop
+              fi
+
+              # A per-provider proxy overrides Magpie's bypass for link-local addresses.
+              temp=$(mktemp "$providers.XXXXXX")
+              trap 'rm -f "$temp"' EXIT
+              jq --arg proxy "$proxy" '
+                .providers |= map(if .id == "laptop" then .proxy = $proxy else . end)
+              ' "$providers" > "$temp"
+              mv "$temp" "$providers"
+              magpie provider refresh laptop
+              magpie codex model laptop/auto/gpt-5.6-luna
+              magpie pi model laptop/auto/deepseek-v4.1-flash
+              magpie opencode model laptop/auto/deepseek-v4.1-flash
+              magpie opencode small laptop/auto/deepseek-v4.1-flash
+              touch "$initialized"
+            fi
+
+            # The agent configs point at the sandbox's own Magpie gateway.
+            if ! curl --noproxy '*' -fsS --max-time 2 -o /dev/null http://127.0.0.1:3425/v1/models; then
+              nohup magpie serve </dev/null >> "$config_dir/home-shell-gateway.log" 2>&1 9>&- &
+              for attempt in 1 2 3 4 5; do
+                if curl --noproxy '*' -fsS --max-time 2 -o /dev/null http://127.0.0.1:3425/v1/models; then
+                  exit 0
+                fi
+                sleep 1
+              done
+              printf '%s\n' "Magpie did not start. See $config_dir/home-shell-gateway.log" >&2
+              exit 1
+            fi
+          description: Configure the coding agents with Magpie and start the sandbox gateway
           user: "1000"
