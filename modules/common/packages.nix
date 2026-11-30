@@ -5,9 +5,6 @@
   ...
 }: let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  # Installed everywhere, including linux agent VMs. opencode2 is wanted on
-  # VMs (it substitutes fine); hunk is small and useful there too.
-  llmAgentsPackages = [llmAgents.hunk llmAgents.opencode2];
   # Kept on the Mac: codex builds a large Rust project on Linux, while
   # tuicr and terminal-browser are macOS-only.
   llmAgentsDarwinOnly = with llmAgents; [
@@ -87,6 +84,7 @@
     ffmpeg
   ];
 in {
+  imports = [../programs/opencode.nix];
   # Node/Go/Python toolchains are managed by mise per-project, not Nix.
   # Keep pnpm available for Pi's npmCommand on both Mac and agent VMs.
   home.packages =
@@ -129,5 +127,5 @@ in {
     ])
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin workstationExtras
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin llmAgentsDarwinOnly
-    ++ llmAgentsPackages;
+    ++ [llmAgents.hunk];
 }

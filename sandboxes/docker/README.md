@@ -103,7 +103,8 @@ files in `/home/agent` and register Fish as the login shell. The running shell r
 `z` and `fzf` plugins, and keeps the devenv hook and Colima shortcuts in the regular Fish module. In the new session,
 `status is-login` should succeed and `functions fish_prompt` should show Starship's prompt function.
 
-The kit also puts `nvim`, `hunk`, `rex`, and `pi` on the Fish `PATH`. Neovim uses the nixpkgs package. Rex gets the
+The kit also puts `nvim`, `hunk`, `rex`, `pi`, and `opencode` on the Fish `PATH`. The `opencode` command runs the
+Nix-packaged `opencode2` CLI. Neovim uses the nixpkgs package. Rex gets the
 shared Ctrl+A bindings and terminal description. Pi starts with the shared interface preferences in a writable
 `~/.pi/agent/settings.json`. Provider access depends on the sandbox's network policy and runtime credentials.
 [A Docker Sandbox credential guide](https://docs.docker.com/ai/sandboxes/configuration/credentials/)

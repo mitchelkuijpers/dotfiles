@@ -7,6 +7,7 @@
     inputs.rex.homeManagerModules.default
     ../../modules/programs/fish-shared.nix
     ../../modules/programs/fzf.nix
+    ../../modules/programs/opencode.nix
     ../../modules/programs/pi-shared.nix
     ../../modules/programs/rex.nix
     ../../modules/programs/starship.nix
