@@ -51,8 +51,9 @@ Run from repo root:
 
 ### AI coding agent packages
 
-- `opencode` and `pi` are sourced from the flake input `numtide/llm-agents.nix`.
-- Update those versions by updating the `llm-agents` input in `flake.lock`.
+- `pi` is sourced from the flake input `numtide/llm-agents.nix`.
+- `opencode` is not managed by Nix; install it with its upstream installer.
+- Update Nix-managed agent versions by updating the `llm-agents` input in `flake.lock`.
 
 ## Shell-specific behavior
 

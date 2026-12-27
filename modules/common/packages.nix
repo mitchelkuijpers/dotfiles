@@ -21,7 +21,6 @@
     codex
     dockerSbx
     nono
-    opencode2-desktop
     tuicr
     terminal-browser
   ];
@@ -97,7 +96,6 @@
     ffmpeg
   ];
 in {
-  imports = [../programs/opencode.nix];
   # Node/Go/Python toolchains are managed by mise per-project, not Nix.
   # Keep pnpm available for Pi's npmCommand on both Mac and agent VMs.
   home.packages =

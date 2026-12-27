@@ -38,7 +38,7 @@ If a package is marked unfree (for example `terraform`), allow it in `flake.nix`
 
 ### 2) AI coding agents
 
-This setup installs `opencode` and `pi` from `numtide/llm-agents.nix` in `modules/common/packages.nix`.
+This setup installs `pi` from `numtide/llm-agents.nix` in `modules/common/packages.nix`. `opencode` is not managed by Nix; install it with its upstream installer.
 
 To update those versions, refresh the flake lock:
 
