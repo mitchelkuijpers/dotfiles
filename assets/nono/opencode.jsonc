@@ -1,0 +1,19 @@
+// Config for sandboxed OpenCode only (nono-opencode). Managed by Home Manager.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "websearch": {
+    "provider": "claude-agent",
+  },
+  "providers": {
+    "openai": {
+      "settings": {
+        // nono swaps the ChatGPT login on plain HTTPS requests; WebSockets would need an upgrade rule.
+        "transport": "http",
+      },
+      "headers": {
+        // nono's placeholder tokens carry no account ID. The launcher reads it from your normal login.
+        "chatgpt-account-id": "{env:NONO_OPENCODE_CHATGPT_ACCOUNT_ID}",
+      },
+    },
+  },
+}

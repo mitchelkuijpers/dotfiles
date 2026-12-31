@@ -12,5 +12,6 @@
     ../modules/programs/herdr.nix
     ../modules/programs/rex.nix
     ../modules/programs/pi.nix
+    ../modules/programs/nono-opencode.nix
   ];
 }

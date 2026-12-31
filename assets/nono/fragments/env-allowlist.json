@@ -1,0 +1,61 @@
+{
+  "extends": "default",
+  "meta": {
+    "name": "env-allowlist",
+    "version": "1.0.0",
+    "description": "Capability fragment: environment allow list. Only shell/session basics, toolchain vars, and OMP_AUTH_BROKER_* pass from the outer environment. SYNTHETIC_API_KEY is injected from the macOS Keychain (service 'nono') via env_credentials instead of being inherited. Everything else, including *_KEY/*_TOKEN secrets from the outer shell, is stripped at launch. Vars from mise.toml [env] are re-provided by mise at task runtime and are unaffected. Agent-agnostic; compose into agent profiles."
+  },
+  "environment": {
+    "allow_vars": [
+      "PATH",
+      "HOME",
+      "SHELL",
+      "USER",
+      "LOGNAME",
+      "LANG",
+      "TMPDIR",
+      "PWD",
+      "OLDPWD",
+      "SHLVL",
+      "_",
+      "EDITOR",
+      "VISUAL",
+      "BROWSER",
+      "COLORTERM",
+      "MANPATH",
+      "XDG_DATA_DIRS",
+      "SSH_AUTH_SOCK",
+      "TERM*",
+      "PI_*",
+      "HERDR_*",
+      "GHOSTTY_*",
+      "STARSHIP_*",
+      "XPC_*",
+      "__MISE_*",
+      "MISE_SHELL",
+      "__HM_SESS_VARS_SOURCED",
+      "PNPM_HOME",
+      "CARGO_HOME",
+      "RUSTUP_*",
+      "NIX_*",
+      "JAVA_HOME",
+      "DOCKER_HOST",
+      "COLIMA_HOME",
+      "KUBECONFIG",
+      "LaunchInstanceID",
+      "SECURITYSESSIONID",
+      "OSLogRateLimit",
+      "COMMAND_MODE",
+      "OMP_*",
+      "__CF_USER_TEXT_ENCODING",
+      "__CFBundleIdentifier",
+      "NONO_CAP_FILE",
+      "OMP_AUTH_BROKER_*",
+      "OPENCODE_API_KEY",
+      "SYNTHETIC_API_KEY"
+    ]
+  },
+  "workdir": {
+    "access": "none"
+  }
+}

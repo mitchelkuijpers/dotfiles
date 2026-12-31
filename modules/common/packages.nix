@@ -46,12 +46,6 @@
       /usr/bin/env DOCKER_HOST="unix://$docker_socket" claude "$@"
   '';
 
-  nonoOpencode = pkgs.writeShellScriptBin "nono-opencode" ''
-    ${nonoColimaArgs}
-    exec env SHELL=/bin/bash HERDR_AGENT=opencode ${lib.getExe llmAgents.nono} run --silent --profile opencode --allow-cwd "''${docker_args[@]}" -- \
-      /usr/bin/env DOCKER_HOST="unix://$docker_socket" opencode2 --auto "$@"
-  '';
-
   # Workstation/work extras that agent VMs deliberately skip, both to keep
   # bootstraps lean (several GiB of downloads) and because they're useless
   # there:
@@ -131,7 +125,7 @@ in {
     ])
     # macOS-only tools (nono sandbox wrappers reference ~/.config/nono
     # profiles that only exist on the Mac).
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [nonoPi nonoClaude nonoOpencode]
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [nonoPi nonoClaude]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin (with pkgs; [
       terminal-notifier
       freelens-bin

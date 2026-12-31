@@ -1,0 +1,136 @@
+{
+  "extends": ["default", "mise", "multiplexers", "git-worktree", "env-allowlist", "hunk"],
+  "meta": {
+    "name": "opencode-local",
+    "version": "1.0.0",
+    "description": "OpenCode with Claude Agent and ChatGPT, plus Metal for Blood and Bloodshot. Deliberately does not extend nolabs-ai/opencode: that pack grants ~/.claude, ~/.codex, the login keychain and OpenCode's real data directory, and inherited grants cannot be removed. OpenCode and Claude Code keep separate state in ~/.local/share/nono-opencode, where logins are stored as nono placeholder tokens. Launch it with nono-opencode."
+  },
+  "groups": {
+    "include": ["node_runtime", "rust_runtime", "python_runtime", "nix_runtime", "git_config", "unlink_protection"]
+  },
+  "security": {
+    "signal_mode": "isolated",
+    "capability_elevation": false
+  },
+  "filesystem": {
+    "allow": [
+      "$HOME/.local/share/nono-opencode"
+    ],
+    "read": [
+      "$HOME/.opencode",
+      "$HOME/.agents",
+      "$HOME/.blood",
+      "$HOME/.local/opt",
+      { "path": "$HOME/.local/share/claude", "when": "macos" }
+    ],
+    "unix_socket_dir_bind": [
+      "$HOME/.local/share/nono-opencode/pty/opencode-pty-$UID"
+    ],
+    "deny": [
+      { "path": "$HOME/.claude", "when": "macos" },
+      { "path": "$HOME/.claude.json", "when": "macos" },
+      { "path": "$HOME/.codex", "when": "macos" },
+      { "path": "$HOME/.config/opencode", "when": "macos" },
+      { "path": "$HOME/.local/share/opencode", "when": "macos" },
+      { "path": "$HOME/.local/state/opencode", "when": "macos" },
+      { "path": "$HOME/.cache/opencode", "when": "macos" }
+    ]
+  },
+  "environment": {
+    "allow_vars": ["NONO_OPENCODE_CHATGPT_ACCOUNT_ID"],
+    "deny_vars": [
+      "ANTHROPIC_*",
+      "CLAUDE_*",
+      "OPENAI_*",
+      "CODEX_*",
+      "OPENCODE_*",
+      "OMP_*",
+      "SYNTHETIC_API_KEY"
+    ],
+    "set_vars": {
+      "OPENCODE_CONFIG_DIR": "$HOME/.local/share/nono-opencode/config",
+      "OPENCODE_PTY_SOCKET_DIR": "$HOME/.local/share/nono-opencode/pty",
+      "CLAUDE_CONFIG_DIR": "$HOME/.local/share/nono-opencode/claude",
+      "CLAUDE_CODE_TMPDIR": "$HOME/.local/share/nono-opencode/tmp",
+      "XDG_DATA_HOME": "$HOME/.local/share/nono-opencode/data",
+      "XDG_STATE_HOME": "$HOME/.local/share/nono-opencode/state",
+      "XDG_CACHE_HOME": "$HOME/.local/share/nono-opencode/cache",
+      "BLOOD_CACHE_DIR": "$HOME/.local/share/nono-opencode/cache/blood",
+      "MISE_DATA_DIR": "$HOME/.local/share/mise",
+      "MISE_STATE_DIR": "$HOME/.local/state/mise"
+    }
+  },
+  "network": {
+    "block": false,
+    "open_port": [47657],
+    "open_port_range": [[49152, 65535]],
+    "credentials": ["opencode_zen"],
+    "custom_credentials": {
+      "opencode_zen": {
+        "upstream": "https://opencode.ai",
+        "credential_key": "env://OPENCODE_API_KEY",
+        "env_var": "OPENCODE_API_KEY",
+        "inject_header": "Authorization",
+        "credential_format": "Bearer {}"
+      }
+    }
+  },
+  "credential_providers": {
+    "claude": {
+      "type": "oauth_capture",
+      "narrow_network": false,
+      "token_endpoints": [
+        {
+          "host": "https://platform.claude.com",
+          "path": "/v1/oauth/token",
+          "response_fields": [
+            { "path": "access_token", "kind": "opaque", "format": "sk-ant-oat01-{}" },
+            { "path": "refresh_token", "kind": "opaque", "format": "sk-ant-ort01-{}" }
+          ],
+          "request_body": "auto",
+          "request_nonce_fields": ["refresh_token"],
+          "passthrough_paths": ["/v1/oauth/hello"]
+        }
+      ],
+      "api_hosts": ["https://api.anthropic.com"]
+    },
+    "chatgpt": {
+      "type": "oauth_capture",
+      "narrow_network": false,
+      "token_endpoints": [
+        {
+          "host": "https://auth.openai.com",
+          "path": "/oauth/token",
+          "response_fields": [
+            { "path": "access_token", "kind": "opaque" },
+            { "path": "refresh_token", "kind": "opaque" },
+            { "path": "id_token", "kind": "jwt" }
+          ],
+          "request_body": "form",
+          "request_nonce_fields": ["refresh_token"],
+          "passthrough_paths": [
+            "/api/accounts/deviceauth/usercode",
+            "/api/accounts/deviceauth/token"
+          ]
+        }
+      ],
+      "api_hosts": ["https://chatgpt.com"]
+    }
+  },
+  "credential_routes": [
+    { "name": "claude_api", "provider": "claude" },
+    { "name": "chatgpt_api", "provider": "chatgpt" }
+  ],
+  "open_urls": {
+    "allow_origins": ["https://claude.ai", "https://claude.com", "https://platform.claude.com", "https://auth.openai.com"],
+    "allow_localhost": true
+  },
+  "allow_launch_services": true,
+  "allow_gpu": true,
+  "unsafe_macos_seatbelt_rules": [
+    "(allow iokit-open (iokit-user-client-class \"IOSurfaceRootUserClient\"))",
+    "(allow file-issue-extension (require-all (extension-class \"com.apple.app-sandbox.read-write\") (regex #\"^/private/var/folders/[^/]+/[^/]+/C/com[.]apple[.](metalfe|gpuarchiver)(/|$)\")))",
+    "(allow file-issue-extension (regex #\"^/Users/[^/]+/[.]local/share/nono-opencode/cache/bloodshot(/|$)\"))"
+  ],
+  "workdir": { "access": "readwrite" }
+}

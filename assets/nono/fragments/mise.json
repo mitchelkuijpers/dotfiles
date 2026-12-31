@@ -1,0 +1,27 @@
+{
+  "extends": "default",
+  "meta": {
+    "name": "mise",
+    "version": "1.0.0",
+    "description": "Capability fragment: read access to mise configuration, installations, and state, plus nix config reads. Agent-agnostic; compose into agent profiles."
+  },
+  "filesystem": {
+    "allow": [
+      "$HOME/.local/state/mise",
+      "$HOME/.config/nix",
+      "$HOME/.gradle",
+      "$HOME/.local/share/pnpm"
+
+    ],
+    "read": [
+      "$HOME/.config/mise",
+      "$HOME/.local/share/mise"
+    ],
+    "allow_file": [
+      "$HOME/.local/share/nix/trusted-settings.json"
+    ]
+  },
+  "workdir": {
+    "access": "none"
+  }
+}

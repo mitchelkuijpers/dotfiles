@@ -1,0 +1,108 @@
+{
+  "extends": "default",
+  "meta": {
+    "name": "git",
+    "version": "1.0.0",
+    "description": "Capability fragment: git may call ssh via the ssh-agent credential without direct session ssh, and may write its ssh-keygen signing-buffer temp files to /tmp (SSH commit signing). Agent-agnostic; compose into agent profiles."
+  },
+  "workdir": {
+    "access": "none"
+  },
+  "command_policies": {
+    "credentials": {
+      "ssh-agent": {
+        "type": "local-socket",
+        "path": "$SSH_AUTH_SOCK",
+        "mode": "connect",
+        "env_var": "SSH_AUTH_SOCK"
+      }
+    },
+    "commands": {
+      "git": {
+        "executable": "/Users/mitkuijp/.nix-profile/libexec/git-core/git",
+        "can_use": [
+          "ssh",
+          "ssh-keygen"
+        ],
+        "sandbox": {
+          "fs_read": [
+            ".",
+            "/nix",
+            "$HOME/.config/git",
+            "/tmp"
+          ],
+          "fs_read_file": [
+            "$HOME/.gitconfig",
+            "$HOME/.ssh/avisi.pub"
+          ],
+          "fs_write": [
+            ".",
+            "/tmp"
+          ],
+          "use_credentials": [
+            "ssh-agent"
+          ],
+          "environment": {
+            "allow_vars": [
+              "PATH",
+              "HOME",
+              "USER",
+              "LOGNAME",
+              "LANG",
+              "LC_*",
+              "SSH_AUTH_SOCK"
+            ]
+          }
+        }
+      },
+      "ssh-keygen": {
+        "executable": "/usr/bin/ssh-keygen",
+        "from": {
+          "git": {
+            "fs_read": [".", "/tmp"],
+            "fs_read_file": ["$HOME/.ssh/avisi.pub"],
+            "fs_write": ["/tmp"],
+            "use_credentials": ["ssh-agent"],
+            "environment": {
+              "allow_vars": [
+                "PATH", "HOME", "USER", "LOGNAME",
+                "LANG", "LC_*", "SSH_AUTH_SOCK"
+              ]
+            }
+          },
+          "session": "deny"
+        }
+      },
+      "ssh": {
+        "from": {
+          "git": {
+            "fs_read": [
+              "."
+            ],
+            "fs_read_file": [
+              "$HOME/.ssh/config",
+              "$HOME/.ssh/known_hosts"
+            ],
+            "network": {
+              "allow_all": true
+            },
+            "use_credentials": [
+              "ssh-agent"
+            ],
+            "environment": {
+              "allow_vars": [
+                "PATH",
+                "HOME",
+                "USER",
+                "LOGNAME",
+                "LANG",
+                "LC_*"
+              ]
+            }
+          },
+          "session": "deny"
+        }
+      }
+    }
+  }
+}

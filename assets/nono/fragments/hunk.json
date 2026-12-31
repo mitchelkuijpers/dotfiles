@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "name": "hunk",
+    "version": "1.0.0",
+    "description": "The Hunk review-session grants. Hunk's session CLI (`hunk session ...`) talks to a loopback daemon and stores its broker state under $HOME/.hunk; without this, `hunk session list` fails with EEXIST on ~/.hunk/hunk-mcp. Loopback TCP (127.0.0.1:47657) is already permitted by the base profile; this draft is filesystem-only."
+  },
+  "filesystem": {
+    "allow": [
+      "$HOME/.hunk",
+      "$HOME/.config/hunk",
+      "$HOME/.local/state/hunk"
+    ]
+  },
+  "workdir": {
+    "access": "readwrite"
+  }
+}

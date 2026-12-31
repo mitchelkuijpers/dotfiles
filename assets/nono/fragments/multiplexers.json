@@ -1,0 +1,742 @@
+{
+  "extends": "default",
+  "meta": {
+    "name": "multiplexers",
+    "version": "1.0.0",
+    "description": "Capability fragment: brokered, policy-controlled Herdr and tmux access. Read-only multiplexer commands are allowed, control input (pane run/send-keys, agent prompt, respawn, tmux send-keys) requires terminal approval, alternate sockets/configs/formats denied. Sockets reachable only via credentials. Includes nix file-map-executable seatbelt rule so nix-linked brokered executables load their dylibs. Agent-agnostic; compose into agent profiles.",
+    "author": null
+  },
+  "filesystem": {
+    "deny": [
+      "$HOME/.config/herdr/*.sock",
+     "/private/tmp/tmux-$UID/default",
+     "/private/tmp/tmux-$UID/*"
+    ]
+  },
+  "command_policies": {
+    "credentials": {
+      "herdr-socket": {
+        "type": "local-socket",
+        "path": "$HOME/.config/herdr/herdr.sock",
+        "mode": "connect"
+      },
+      "tmux-socket": {
+        "type": "local-socket",
+        "path": "/private/tmp/tmux-501/default",
+        "mode": "connect"
+      }
+    },
+    "commands": {
+      "herdr": {
+        "executable": "/Users/mitkuijp/.nix-profile/bin/herdr",
+        "allow_writable_executable": false,
+        "can_use": [],
+        "export_env": [],
+        "sandbox": null,
+        "from": {
+          "session": {
+            "sandbox": {
+              "fs_read": [],
+              "fs_read_file": [],
+              "fs_write": [],
+              "fs_write_file": [],
+              "use_credentials": [
+                "herdr-socket"
+              ],
+              "credentials": [],
+              "argv_prepend": [],
+              "network": null,
+              "environment": {
+                "allow_vars": [
+                  "PATH",
+                  "HOME",
+                  "LANG",
+                  "LC_*",
+                  "HERDR_ENV",
+                  "HERDR_PANE_ID",
+                  "HERDR_TAB_ID",
+                  "HERDR_WORKSPACE_ID"
+                ],
+                "set_vars": {}
+              },
+              "allow_raw_file_credentials_in_chained_policy": false,
+              "resources": null,
+              "stdio": {
+                "stdout": {
+                  "max_bytes": 4194304,
+                  "on_limit": "truncate"
+                },
+                "stderr": {
+                  "max_bytes": 1048576,
+                  "on_limit": "terminate"
+                }
+              },
+              "open_urls": null,
+              "allow_launch_services": false
+            },
+            "invocation_policy": {
+              "default": "deny",
+              "deny": [],
+              "approve": [
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "run"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Runs a command in a Herdr pane outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "send-keys"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Sends control input to a process outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "send-text"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Sends arbitrary text to a process outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "prompt"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Prompts another agent outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "send-keys"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Sends control input to another agent outside the Pi sandbox",
+                  "timeout_secs": 120
+                }
+              ],
+              "allow": [
+                {
+                  "argv": {
+                    "exact": [
+                      "--help"
+                    ],
+                    "prefix": null,
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": [
+                      "--version"
+                    ],
+                    "prefix": null,
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": [
+                      "--skill"
+                    ],
+                    "prefix": null,
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "status"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "api",
+                      "schema"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "workspace",
+                      "list"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "workspace",
+                      "get"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "worktree",
+                      "list"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "tab",
+                      "list"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "tab",
+                      "get"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "list"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "current"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "get"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "layout"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "process-info"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "neighbor"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "edges"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "read"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "pane",
+                      "wait-output"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "list"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "get"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "read"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "agent",
+                      "wait"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                }
+              ]
+            }
+          }
+        },
+        "allow_direct_exec_bypass": [],
+        "allow_direct_exec_bypass_with_credentials": false
+      },
+      "tmux": {
+        "executable": "/Users/mitkuijp/.nix-profile/bin/tmux",
+        "allow_writable_executable": false,
+        "can_use": [],
+        "export_env": [],
+        "sandbox": null,
+        "from": {
+          "session": {
+            "sandbox": {
+              "fs_read": [],
+              "fs_read_file": [],
+              "fs_write": [],
+              "fs_write_file": [],
+              "use_credentials": [
+                "tmux-socket"
+              ],
+              "credentials": [],
+              "argv_prepend": [
+                "-S",
+                "/private/tmp/tmux-501/default"
+              ],
+              "network": null,
+              "environment": {
+                "allow_vars": [
+                  "PATH",
+                  "HOME",
+                  "TERM",
+                  "LANG",
+                  "LC_*"
+                ],
+                "set_vars": {}
+              },
+              "allow_raw_file_credentials_in_chained_policy": false,
+              "resources": null,
+              "stdio": {
+                "stdout": {
+                  "max_bytes": 4194304,
+                  "on_limit": "truncate"
+                },
+                "stderr": {
+                  "max_bytes": 1048576,
+                  "on_limit": "terminate"
+                }
+              },
+              "open_urls": null,
+              "allow_launch_services": false
+            },
+            "invocation_policy": {
+              "default": "deny",
+              "deny": [
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": null,
+                    "contains": [
+                      "-S"
+                    ]
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Alternate tmux sockets are not permitted",
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": null,
+                    "contains": [
+                      "-L"
+                    ]
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Alternate tmux socket names are not permitted",
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": null,
+                    "contains": [
+                      "-f"
+                    ]
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Loading an alternate tmux configuration is not permitted",
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": null,
+                    "contains": [
+                      "-F"
+                    ]
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Custom tmux formats can execute shell commands",
+                  "timeout_secs": null
+                }
+              ],
+              "approve": [
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "respawn-pane"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Restarts a tmux pane outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "respawn-window"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Restarts a tmux window outside the Pi sandbox",
+                  "timeout_secs": 120
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "send-keys"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": "Sends control input to a process outside the Pi sandbox",
+                  "timeout_secs": 120
+                }
+              ],
+              "allow": [
+                {
+                  "argv": {
+                    "exact": [
+                      "-V"
+                    ],
+                    "prefix": null,
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "list-sessions"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "list-windows"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "list-panes"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "capture-pane"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "show-options"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                },
+                {
+                  "argv": {
+                    "exact": null,
+                    "prefix": [
+                      "list-commands"
+                    ],
+                    "contains": null
+                  },
+                  "env": {},
+                  "backend": null,
+                  "reason": null,
+                  "timeout_secs": null
+                }
+              ]
+            }
+          }
+        },
+        "allow_direct_exec_bypass": [],
+        "allow_direct_exec_bypass_with_credentials": false
+      }
+    },
+    "approval_backends": {
+      "terminal": {
+        "type": "terminal",
+        "url": null,
+        "timeout_secs": 120,
+        "mode": null,
+        "backends": []
+      }
+    },
+    "approval_defaults": {
+      "backend": "terminal",
+      "timeout_secs": 120
+    }
+  },
+  "unsafe_macos_seatbelt_rules": [
+    "(allow file-map-executable (subpath \"/nix/store\"))"
+  ],
+  "workdir": {
+    "access": "none"
+  }
+}

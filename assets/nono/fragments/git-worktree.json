@@ -1,0 +1,46 @@
+{
+  "extends": "git",
+  "meta": {
+    "name": "git-worktree",
+    "version": "1.0.0",
+    "description": "Git support for linked-worktree sessions: extends the standard git fragment grants with dynamic @git: filesystem tokens, so a session started inside a git worktree (where --workdir is the worktree, not the main repo) automatically gains read+write to the repo common directory (main .git), the main worktree root, trusted hook paths and config files. Repository-agnostic; compose on top of an agent profile (e.g. pi)."
+  },
+  "command_policies": {
+    "commands": {
+      "git": {
+        "sandbox": {
+          "fs_read": [
+            "@git:common-dir",
+            "@git:worktree",
+            "@git:hooks-path"
+          ],
+          "fs_read_file": [
+            "@git:config-files"
+          ],
+          "fs_write": [
+            "@git:common-dir",
+            "@git:toplevel-parent"
+          ]
+        }
+      },
+      "ssh-keygen": {
+        "from": {
+          "git": {
+            "fs_read": [
+              "@git:common-dir"
+            ]
+          }
+        }
+      },
+      "ssh": {
+        "from": {
+          "git": {
+            "fs_read": [
+              "@git:toplevel"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

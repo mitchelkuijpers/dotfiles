@@ -40,6 +40,19 @@ If a package is marked unfree (for example `terraform`), allow it in `flake.nix`
 
 This setup installs `pi` from `numtide/llm-agents.nix` in `modules/common/packages.nix`. `opencode` is not managed by Nix; install it with its upstream installer.
 
+### Sandboxed OpenCode
+
+`nono-opencode` runs OpenCode in the `opencode-local` nono profile, with Metal for Blood and Bloodshot. Your normal logins stay out of reach: OpenCode and Claude Code keep separate state in `~/.local/share/nono-opencode`, and nono swaps placeholder tokens for the real ones outside the sandbox.
+
+```sh
+nono-opencode login claude    # once: the normal `claude auth login`
+nono-opencode login chatgpt   # once: device-code login
+nono-opencode doctor          # check credentials, Metal and video encoding
+nono-opencode                 # start OpenCode in the current directory
+```
+
+Run `nono-opencode shell` for a Bash prompt in the same sandbox. The profile, launcher and checks are in `assets/nono`. The profile fragments in `assets/nono/fragments` are shared with the pi and Claude profiles; edit them there, not in `~/.config/nono/profiles`.
+
 To update those versions, refresh the flake lock:
 
 1. Run `make update` (or `nix flake lock --update-input llm-agents`).

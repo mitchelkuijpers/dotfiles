@@ -68,6 +68,9 @@ If a health check fails, the service is not running on the host. **Do not
 start browsers yourself** — ask the user to run `agent-browser` and/or
 `agent-playwright` in their host shell.
 
+In `nono-opencode` both ports are closed on purpose, because the agent Chrome may
+be logged in to accounts. These services are not available there.
+
 ## Testing local dev apps
 
 Apps running on the Mac host are reachable from these browser services as
