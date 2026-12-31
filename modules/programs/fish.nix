@@ -25,6 +25,8 @@ _: {
 
       devenv hook fish -- --no-tui | source
 
+      fish_add_path ~/.opencode/bin
+
       # Testcontainers uses DOCKER_HOST, which is set by the colima module (setDockerHost).
       # See https://java.testcontainers.org/supported_docker_environment/
     '';
