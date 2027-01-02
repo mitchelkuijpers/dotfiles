@@ -5,21 +5,13 @@
   ...
 }: let
   llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  # Remove this override once the shared llm-agents pin includes v0.55.0.
-  dockerSbx = llmAgents.docker-sbx.overrideAttrs {
-    version = "0.55.0";
-    src = pkgs.fetchurl {
-      url = "https://github.com/docker/sbx-releases/releases/download/v0.55.0/DockerSandboxes-darwin.tar.gz";
-      hash = "sha256-NvuCC3Mq7S0cRi4+G4SAxhogV56m7KYs1k1x64sEcvY=";
-    };
-  };
   # Kept on the Mac: codex builds a large Rust project on Linux, while
   # tuicr and terminal-browser are macOS-only.
   llmAgentsDarwinOnly = with llmAgents; [
     claude-code
     claude-desktop
     codex
-    dockerSbx
+    docker-sbx
     nono
     tuicr
     terminal-browser
