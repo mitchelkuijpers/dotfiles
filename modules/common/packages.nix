@@ -90,7 +90,6 @@ in {
       fd
       gh
       git-crypt
-      gnused
       gnutar
       jq
       neovim
@@ -115,6 +114,8 @@ in {
 
       glab
     ])
+    # Linux only: agents on macOS expect the system's BSD sed (`sed -i ''`).
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.gnused]
     # macOS-only tools (nono sandbox wrappers reference ~/.config/nono
     # profiles that only exist on the Mac).
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [nonoPi nonoClaude]
